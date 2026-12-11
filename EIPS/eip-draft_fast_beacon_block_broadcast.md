@@ -77,7 +77,7 @@ class BeaconBlockBody(ProgressiveContainer):
 
 `chunk_size` is the length of every chunk but the last, which may be shorter unless the scheme requires it full. `chunks_root` is the `hash_tree_root` of a `Vector[Bytes32, MAX_BLOCK_CHUNKS]` whose first `chunk_count` entries are the SHA-256 hashes of the chunks in index order. Its other entries are zero unless the scheme assigns them.
 
-Consensus fixes only the field and its type, and the state transition does not check its values. A block whose descriptor is invalid, or does not match its body, is valid if it is otherwise valid, and may then be obtainable only by request. A scheme identifier fixes the scheme's rules, so changing them requires a new identifier. This EIP assigns `CHUNKING_SCHEME_PLAIN` and `CHUNKING_SCHEME_RS`, and later EIPs may assign more. A descriptor is valid for a node if the node implements its scheme and `is_valid_block_chunks_descriptor` holds:
+Consensus fixes only the field and its type, and the state transition does not check its values. A block whose descriptor is invalid, or does not match its body, is valid if it is otherwise valid, and may then be obtainable only by request. A scheme identifier fixes the scheme's rules, so changing them requires a new identifier. This EIP assigns `CHUNKING_SCHEME_PLAIN` and `CHUNKING_SCHEME_RS`, which nodes MUST implement, and later EIPs may assign more. A descriptor is valid for a node if the node implements its scheme and `is_valid_block_chunks_descriptor` holds:
 
 ```python
 def is_known_block_chunking_scheme(scheme: ChunkingScheme) -> bool:
