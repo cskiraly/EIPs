@@ -313,7 +313,7 @@ For each tracked block, a node keeps the header, the valid chunks it holds, and 
 - whether it tracks the block, which it shows by a `Have`;
 - whether it holds the header, which it shows by sending the header, a `Have` or a chunk, or by having been sent the header.
 
-A node forgets these records about a peer, and the `Have`s it remembers from that peer, when the connection ends or either end's subscription to the topic ends, as it does a relation, and starts them anew when both are subscribed again. The duplicate check of the Validation section and the rule against sending a peer a chunk twice count from then.
+A node forgets these records about a peer, and the `Have`s it remembers from that peer, when the connection ends or either end's subscription to the topic ends, as it does a relation, and starts them anew when both are subscribed again. The duplicate check of the Validation section counts from then. The rule against sending a peer a chunk twice does not: the node remembers, per peer ID, the chunks it sent until the block's tracking window ends.
 
 A node checks a received header as follows, with `header = block_chunks_header.signed_block_header.message`. The `beacon_block` topic's checks named below are the [EIP-7732](./eip-7732.md) gossip checks that read only the slot, the proposer index, the parent root and the signature, applied to the header.
 
@@ -377,7 +377,7 @@ Each node keeps a push relation on the topic: a set of peers that push chunks to
 - **Requests.** A node SHOULD NOT keep more than `MAX_REQUESTS_PER_PEER` requests outstanding with a peer that has not said it serves more. A request is outstanding until that peer's chunk arrives or the node's timeout for it passes. A node that can rebuild the body, or holds the block, MUST NOT send further `Want`s for it.
 - **Serve.** A node MUST send the requested chunks it holds to the requester, unless the requester is known to hold them or has set `complete`, and SHOULD send them right away. The requester need not track the block. A node MAY ignore a peer's further requests while the chunks of `MAX_REQUESTS_PER_PEER` of its requests are queued or being sent to it. A chunk queued or sent to a peer answers that peer's request for it.
 
-A node MUST NOT send a peer a chunk unless the peer is known to hold the block's header or the header goes ahead of the chunk. It MUST NOT send a peer the same chunk twice, except to resend once a chunk that it sent behind the header and that the peer's first `Have` did not name.
+A node MUST NOT send a peer a chunk unless the peer is known to hold the block's header or the header goes ahead of the chunk. It MUST NOT send a peer the same chunk twice, whatever the Serve rule says, except to resend once a chunk that it sent behind the header and that the peer's first `Have` did not name.
 
 ### Open questions and future considerations
 
@@ -524,7 +524,7 @@ A node ignores a header for a scheme it does not implement. The node cannot tell
 
 A proposer can commit to chunks that do not rebuild its body, or to parity that does not match its data. Each node may then carry the whole chunk set and spend a reconstruction attempt before it finds the mismatch. Under the coded scheme, a node attempts reconstruction at most once per chunk set, and choosing different chunks from that set gives the same verdict, as the inclusion proofs bind every chunk to the commitment. The node stops disseminating the chunks, does not penalize its peers and fetches the block by root if it still needs it. The same holds for a body that fails the block's checks after it is rebuilt. Either way, a proposer can make every node carry such a chunk set, up to the bound above, without a penalty for any peer, as no node can tell it from a valid set before rebuilding it. The `beacon_block` gossipsub topic checks the block's operation limits before forwarding it, so this cost is new, though the bound above limits it. Each node tracks one block per slot and proposer, so a proposer can do this once per slot, and a second, different header would be slashable. A valid block whose chunks do not rebuild it then reaches nodes only by request.
 
-Waggle does not interpret requests, so it cannot bound them. As a node sends a peer each chunk at most once, apart from one resend, until its records about the peer reset, a peer can make it upload about one copy of each block's chunk set each time.
+Waggle does not interpret requests, so it cannot bound them. As a node sends a peer each chunk at most once, apart from one resend, a peer can make it upload about one copy of each block's chunk set.
 
 Nodes check message size limits before parsing. A node decompresses a chunk only for a block it tracks, or one whose header it is checking, after checking the declared length. These checks bound both the encoded and the decompressed message size.
 
